@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+if (ROOT / "archive-layout.json").exists() or (ROOT / "archive-layout.json").is_symlink():
+    raise SystemExit("Use the vendored V2 renderer for a root-layout archive.")
 cfg = json.loads((ROOT / "archive.json").read_text())
 core = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2]).resolve()

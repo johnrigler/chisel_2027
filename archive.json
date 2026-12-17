@@ -1,19 +1,20 @@
 {
+  "catalog": {
+    "assets": "data/assets/",
+    "index": "data/index/portal.index.json",
+    "manifest": "data/manifest.json",
+    "transactions": "./"
+  },
+  "core": {
+    "mode": "vendored",
+    "ref": "5892bc6b1af27d0f55695a7df645509e22dec000",
+    "repository": "johnrigler/chisel",
+    "version": "2.10.50"
+  },
+  "legacyBefore": "2019-01-01T00:00:00Z",
   "schema": "chisel-archive-v1",
   "scope": "repository-name",
   "timeField": "blockTime",
   "timezone": "UTC",
-  "legacyBefore": "2019-01-01T00:00:00Z",
-  "unknownBlockTime": "exclude",
-  "core": {
-    "repository": "johnrigler/chisel",
-    "ref": "c65e6db0c2e8a08c169f20ec221b5957a74c8f1f",
-    "version": "2.9.74"
-  },
-  "catalog": {
-    "manifest": "data/manifest.json",
-    "index": "data/index/portal.index.json",
-    "transactions": "data/transactions/",
-    "assets": "data/assets/"
-  }
+  "unknownBlockTime": "exclude"
 }
