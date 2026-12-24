@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from content_guard import restricted
 
 MARKER = "archive-layout.json"
 SCHEMA = {"schema": "chisel-archive-layout-v2", "pathBase": "root"}
@@ -49,6 +50,8 @@ def inventory(entries):
     networks = defaultdict(lambda: defaultdict(dict))
     accepted = []
     for mode, name in entries:
+        if restricted(name):
+            continue
         if name == "data/transactions" or name.startswith(("data/transactions/", "ecash/")):
             raise ValueError("Multiple custody layouts in V2 tree")
         parsed = coordinates(name)
@@ -76,7 +79,9 @@ def build(checkout, output, repo, revision, portable=False):
     for raw in git("ls-tree", "-r", "-z", revision).split(b"\0"):
         if raw:
             meta, path = raw.split(b"\t", 1)
-            entries.append((meta.split()[0].decode(), path.decode()))
+            name = path.decode()
+            if not restricted(name):
+                entries.append((meta.split()[0].decode(), name))
     entries_map = {path: mode for mode, path in entries}
     if entries_map.get(MARKER) != "100644":
         raise ValueError("Archive marker must be a regular file")
@@ -112,14 +117,14 @@ def build(checkout, output, repo, revision, portable=False):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
     assets = Path(__file__).resolve().parents[1] / "js"
-    for name in ("chisel.archive.v2.js", "chisel.utxo.wire.js", "chisel.bsv.media.js",
+    for name in ("chisel.content-guard.js","chisel.archive.v2.js", "chisel.utxo.wire.js", "chisel.bsv.media.js",
                  "chisel.portal.payload.js", "chisel.transform.js"):
         write(name, (assets / name).read_text(encoding="utf-8"))
     write("archive.css", STYLE + "\n")
     source = {"rawBase": "./" if portable else f"https://raw.githubusercontent.com/{repo}/{revision}/",
               "revision": revision}
     scripts = '<script type="application/json" id="archive-source">'+json.dumps(source)+'</script>'
-    for name in ("chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.payload.js",
+    for name in ("chisel.content-guard.js","chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.payload.js",
                  "chisel.transform.js","chisel.archive.v2.js"):
         scripts += '<script defer src="'+name+'"></script>'
     write("index.html", render(repo.split("/")[1],
